@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
-	"io/ioutil"
 	"os"
 	"strconv"
 	"strings"
@@ -85,7 +84,7 @@ func (r *Entry) Save() error {
 
 func (r *Entry) Load() error {
 
-	buf, err := ioutil.ReadFile(r.Path)
+	buf, err := os.ReadFile(r.Path)
 	if err != nil {
 		return err
 	}
@@ -335,7 +334,6 @@ func addEntryPoints(entryPoints []string, newReader *bufio.Reader) ([]string, er
 			var entryPoint string
 			fmt.Println("New Entry Point:")
 			fmt.Print(">")
-			fmt.Scan(&entryPoint)
 			entryPoint, err := newReader.ReadString('\n')
 			if err != nil {
 				return nil, err
@@ -441,7 +439,7 @@ func addEnvironmentVariables(environmentVariables map[string]string, newReader *
 			if err1 != nil {
 				return nil, err1
 			}
-
+			environmentVariableSecret = strings.TrimRight(environmentVariableSecret, "\r\n")
 			environmentVariables[environmentVariableTrimmed] = environmentVariableSecret
 		} else if choice == "n" {
 			flag = false
