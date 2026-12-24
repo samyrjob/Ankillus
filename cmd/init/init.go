@@ -4,12 +4,14 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"io/ioutil"
 	"os"
 	"strconv"
 	"strings"
 
 	"github.com/nexidian/gocliselect"
 	"github.com/spf13/cobra"
+	"gopkg.in/yaml.v2"
 )
 
 var InitCmd = &cobra.Command{
@@ -18,49 +20,84 @@ var InitCmd = &cobra.Command{
 	// Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 
-		// Project COnfiguration Settings Part
-		var projectConfiguration ProjectConfiguration
-
-		var projectName string
-		var projectDescription string
-
+		// One buffer reader used across all operations
 		newReader := bufio.NewReader(os.Stdin)
 
-		fmt.Println("Project Configuration \n\n\n")
-		fmt.Println("Project Name: ")
-		projectName, err := newReader.ReadString('\n')
+		//Declaration of the entry of the configuration file
+		var newEntry Entry
+
+		//Declaration of the main configuration bloc
+		var configuration Configuration
+
+		// Declaration of all Configuration blocks
+		var projectConfiguration ProjectConfiguration
+		var serviceConfigurations []ServiceConfiguration
+		var infrastructureConfiguration InfrastructureConfiguration
+
+		// Project Configuration Settings Part
+		fmt.Println("Project Settings Configuration \n\n\n")
+		var err error
+		projectConfiguration, err = addProjectConfiguration(newReader)
 		if err != nil {
 			return err
 		}
 
-		projectNameTrimmed := strings.TrimSpace(projectName)
-		if err = isValidName(&projectNameTrimmed); err != nil {
-			return err
-		}
-
-		fmt.Println("Description \n\n\n")
-		projectDescription, err = newReader.ReadString('\n')
-		if err != nil {
-			return err
-		}
-
-		projectDescriptionTrimmed := strings.TrimSpace(projectDescription)
-
-		projectConfiguration.ProjectName = projectNameTrimmed
-		projectConfiguration.ProjectDescription = projectDescriptionTrimmed
-
-		fmt.Println("Project Created !")
+		fmt.Println("Project Created !\n\n\n")
 
 		// Services Configuration
 		fmt.Println("Services Configuration \n\n\n")
-		addService(newReader)
+		serviceConfigurations, err = addServices(newReader)
+		if err != nil {
+			return err
+		}
 
 		// Infrastructure Configuration
 		fmt.Println("Infrastructure Configuration \n\n\n")
-		configureInfrastructure(newReader)
+		infrastructureConfiguration, err = configureInfrastructure(newReader)
+		if err != nil {
+			return err
+		}
+
+		configuration.Project = projectConfiguration
+		configuration.Services = serviceConfigurations
+		configuration.Infrastructure = infrastructureConfiguration
+
+		newEntry.Path = "./ankillus.yaml"
+		newEntry.Config = &configuration
+		err = newEntry.Save()
+		if err != nil {
+			return err
+		}
 
 		return nil
 	},
+}
+
+func (r *Entry) Save() error {
+	buf, err := yaml.Marshal(r.Config)
+	if err != nil {
+		return err
+	}
+
+	return os.WriteFile(r.Path, buf, 0644)
+
+}
+
+func (r *Entry) Load() error {
+
+	buf, err := ioutil.ReadFile(r.Path)
+	if err != nil {
+		return err
+	}
+
+	c := &Configuration{}
+	err = yaml.Unmarshal(buf, c)
+	if err != nil {
+		return err
+	}
+
+	r.Config = c
+	return nil
 }
 
 // VALIDATORS
@@ -93,9 +130,71 @@ func isValidPort(portNumber int) error {
 
 // HELPERS
 
-func addService(newReader *bufio.Reader) error {
+func addProjectConfiguration(newReader *bufio.Reader) (ProjectConfiguration, error) {
 
-	var serviceConfiguration ServiceConfiguration
+	var projectConfiguration ProjectConfiguration
+
+	// variables Declaration
+	var projectName string
+	var projectDescription string
+
+	fmt.Println("Project Configuration \n\n\n")
+	fmt.Println("Project Name: ")
+	projectName, err := newReader.ReadString('\n')
+	if err != nil {
+		return ProjectConfiguration{}, err
+	}
+
+	projectNameTrimmed := strings.TrimSpace(projectName)
+	if err = isValidName(&projectNameTrimmed); err != nil {
+		return ProjectConfiguration{}, err
+	}
+
+	fmt.Println("Description \n\n\n")
+	projectDescription, err = newReader.ReadString('\n')
+	if err != nil {
+		return ProjectConfiguration{}, err
+	}
+
+	projectDescriptionTrimmed := strings.TrimSpace(projectDescription)
+
+	projectConfiguration.ProjectName = projectNameTrimmed
+	projectConfiguration.ProjectDescription = projectDescriptionTrimmed
+
+	return projectConfiguration, nil
+
+}
+
+func addServices(newReader *bufio.Reader) ([]ServiceConfiguration, error) {
+
+	var serviceConfigurations = []ServiceConfiguration{}
+
+	for {
+		// Service Name
+		fmt.Println("Service Name:")
+		fmt.Print(">")
+		var serviceConfiguration ServiceConfiguration
+		serviceConfiguration, err := addServiceConfiguration(serviceConfiguration, newReader)
+		if err != nil {
+			return []ServiceConfiguration{}, err
+		}
+		serviceConfigurations = append(serviceConfigurations, serviceConfiguration)
+
+		// Proposing to add a new Service
+		addServicesMenu := gocliselect.NewMenu("Would you like to add a new Service:")
+		addServicesMenu.AddItem("Yes", "y")
+		addServicesMenu.AddItem("No", "n")
+		choice := addServicesMenu.Display()
+		if choice == "y" {
+			continue
+		} else {
+			return serviceConfigurations, nil
+		}
+	}
+
+}
+
+func addServiceConfiguration(serviceConfiguration ServiceConfiguration, newReader *bufio.Reader) (ServiceConfiguration, error) {
 
 	// VARIABLES DEFINTION
 	var serviceName string
@@ -107,17 +206,13 @@ func addService(newReader *bufio.Reader) error {
 	var ports []int
 	var environmentVariables map[string]string
 
-	// Service Name
-	fmt.Println("Service Name:")
-	fmt.Print(">")
-
 	serviceName, err := newReader.ReadString('\n')
 	if err != nil {
-		return err
+		return ServiceConfiguration{}, err
 	}
 	serviceNameTrimmed := strings.TrimSpace(serviceName)
 	if err = isValidName(&serviceNameTrimmed); err != nil {
-		return err
+		return ServiceConfiguration{}, err
 	}
 
 	serviceConfiguration.ServiceName = serviceNameTrimmed
@@ -147,11 +242,11 @@ func addService(newReader *bufio.Reader) error {
 	fmt.Print(">")
 	runtimeVersion, err2 := newReader.ReadString('\n')
 	if err2 != nil {
-		return err2
+		return ServiceConfiguration{}, err2
 	}
 	runtimeVersionTrimmed := strings.TrimSpace(runtimeVersion)
 	if err = isValidName(&runtimeVersionTrimmed); err != nil {
-		return err
+		return ServiceConfiguration{}, err
 	}
 
 	serviceConfiguration.RuntimeVersion = runtimeVersionTrimmed
@@ -159,7 +254,7 @@ func addService(newReader *bufio.Reader) error {
 	//ENTRY POINT(S)
 	entryPoints, err3 := addEntryPoints(entryPoints, newReader)
 	if err3 != nil {
-		return err3
+		return ServiceConfiguration{}, err3
 	}
 	serviceConfiguration.EntryPoints = entryPoints
 
@@ -168,12 +263,12 @@ func addService(newReader *bufio.Reader) error {
 	fmt.Print(">")
 	buildCommand, err4 := newReader.ReadString('\n')
 	if err4 != nil {
-		return err4
+		return ServiceConfiguration{}, err4
 	}
 
 	buildCommandTrimmed := strings.TrimSpace(buildCommand)
 	if err = isValidName(&buildCommandTrimmed); err != nil {
-		return err
+		return ServiceConfiguration{}, err
 	}
 
 	serviceConfiguration.BuildCommand = buildCommandTrimmed
@@ -183,11 +278,11 @@ func addService(newReader *bufio.Reader) error {
 	fmt.Print(">")
 	startCommand, err5 := newReader.ReadString('\n')
 	if err5 != nil {
-		return err5
+		return ServiceConfiguration{}, err5
 	}
 	startCommandTrimmed := strings.TrimSpace(startCommand)
 	if err = isValidName(&startCommandTrimmed); err != nil {
-		return err
+		return ServiceConfiguration{}, err
 	}
 
 	serviceConfiguration.StartCommand = startCommandTrimmed
@@ -195,17 +290,18 @@ func addService(newReader *bufio.Reader) error {
 	// Ports registration
 	ports, err6 := addPorts(ports, newReader)
 	if err6 != nil {
-		return err6
+		return ServiceConfiguration{}, err6
 	}
 	serviceConfiguration.Ports = ports
 
 	// Environement variables registration
 	environmentVariables, err = addEnvironmentVariables(environmentVariables, newReader)
 	if err != nil {
-		return err
+		return ServiceConfiguration{}, err
 	}
+	serviceConfiguration.EnvironmentVariables = environmentVariables
 
-	return nil
+	return serviceConfiguration, nil
 
 }
 
@@ -356,7 +452,7 @@ func addEnvironmentVariables(environmentVariables map[string]string, newReader *
 
 }
 
-func configureInfrastructure(newReader *bufio.Reader) error {
+func configureInfrastructure(newReader *bufio.Reader) (InfrastructureConfiguration, error) {
 
 	var infrastructureConfiguration InfrastructureConfiguration
 
@@ -368,57 +464,23 @@ func configureInfrastructure(newReader *bufio.Reader) error {
 
 	cpus, err := addCpus(cpus, newReader)
 	if err != nil {
-		return err
+		return InfrastructureConfiguration{}, err
 	}
 	infrastructureConfiguration.CPUs = cpus
 
 	// Memory
-	fmt.Println("Memory (default: 512 MB):")
-	fmt.Print(">")
-
-	memoryChoice, err1 := newReader.ReadString('\n')
+	memory, err1 := addMemory(memory, newReader)
 	if err1 != nil {
-		return err1
+		return InfrastructureConfiguration{}, err1
 	}
-	memoryChoiceTrimmed := strings.TrimSpace(memoryChoice)
-	if err = isValidName(&memoryChoiceTrimmed); err != nil {
-		memory = 512
-		infrastructureConfiguration.Memory = memory
+	infrastructureConfiguration.Memory = memory
 
-	} else {
-		memory, err1 = strconv.Atoi(memoryChoiceTrimmed)
-		if err1 != nil {
-			return err1
-		}
-
-		infrastructureConfiguration.Memory = memory
-
+	// Replicas
+	replicas, err2 := addReplicas(replicas, newReader)
+	if err2 != nil {
+		return InfrastructureConfiguration{}, err2
 	}
-
-	// Replicas (default: 1):
-	// > 2
-
-	fmt.Println("Replicas (default: 1):")
-	fmt.Print(">")
-
-	replicasChoice, err1 := newReader.ReadString('\n')
-	if err1 != nil {
-		return err1
-	}
-	replicasChoiceTrimmed := strings.TrimSpace(replicasChoice)
-	if err = isValidName(&replicasChoiceTrimmed); err != nil {
-		replicas = 1
-		infrastructureConfiguration.Replicas = replicas
-
-	} else {
-		replicas, err1 = strconv.Atoi(replicasChoiceTrimmed)
-		if err1 != nil {
-			return err1
-		}
-
-		infrastructureConfiguration.Replicas = replicas
-
-	}
+	infrastructureConfiguration.Replicas = replicas
 
 	// Deployment Region (default: eu-west):
 	// > [Enter]
@@ -467,7 +529,7 @@ func configureInfrastructure(newReader *bufio.Reader) error {
 	deploymentRegion = DeploymentRegion(deploymentRegionChoice)
 	infrastructureConfiguration.DeploymentRegion = deploymentRegion
 
-	return nil
+	return infrastructureConfiguration, nil
 
 }
 
@@ -517,5 +579,103 @@ func addCpus(cpus int, newReader *bufio.Reader) (int, error) {
 	}
 
 	return cpus, nil
+
+}
+
+func addMemory(memory int, newReader *bufio.Reader) (int, error) {
+
+	// Memory
+	// Memory (default: 512 MB):
+	// >
+
+	// Error: Memory allocation must be between 1 and 32768 MB.
+	// Please enter a valid value:
+	// > 560
+	flag := true
+
+	fmt.Println("Memory (default: 512 MB):")
+	fmt.Print(">")
+	for flag {
+		numberOfMemory, err := newReader.ReadString('\n')
+		if err != nil {
+			return 512, err
+
+		}
+		numberOfMemoryTrimmed := strings.TrimSpace(numberOfMemory)
+		if err = isValidName(&numberOfMemoryTrimmed); err != nil {
+			memory = 512
+			flag = false
+
+		} else {
+			var err1 error
+			memory, err1 = strconv.Atoi(numberOfMemoryTrimmed)
+			if err1 != nil {
+				fmt.Println("Invalid input: please enter an integer.")
+				fmt.Print(">")
+				continue
+			}
+			if memory > 32768 || memory < 1 {
+				fmt.Println("Error: Memory allocation must be between 1 and 32768 MB.")
+				fmt.Println("Please enter a valid value")
+				fmt.Print(">")
+
+			} else {
+				flag = false
+			}
+
+		}
+
+	}
+
+	return memory, nil
+
+}
+
+func addReplicas(replicas int, newReader *bufio.Reader) (int, error) {
+
+	// Replicas
+	// Replicas (default: 1 ):
+	// >
+
+	// Error: Replicas must be between 1 and 8.
+	// Please enter a valid value:
+	// > 5
+	flag := true
+
+	fmt.Println("Replicas (default: 1 ):")
+	fmt.Print(">")
+	for flag {
+		replicasNumber, err := newReader.ReadString('\n')
+		if err != nil {
+			return 1, err
+
+		}
+		replicasTrimmed := strings.TrimSpace(replicasNumber)
+		if err = isValidName(&replicasTrimmed); err != nil {
+			replicas = 1
+			flag = false
+
+		} else {
+			var err1 error
+			replicas, err1 = strconv.Atoi(replicasTrimmed)
+			if err1 != nil {
+				fmt.Println("Invalid input: please enter an integer.")
+				fmt.Print(">")
+				continue
+			}
+			if replicas > 8 || replicas < 1 {
+				fmt.Println("Error: Replicas must be between 1 and 8.")
+				fmt.Println("Please enter a valid value")
+				fmt.Print(">")
+
+			} else {
+				flag = false
+			}
+
+		}
+
+	}
+
+	return replicas, nil
 
 }

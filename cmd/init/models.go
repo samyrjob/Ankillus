@@ -1,5 +1,10 @@
 package init
 
+type Entry struct {
+	Path   string
+	Config *Configuration
+}
+
 type Configuration struct {
 	Project        ProjectConfiguration
 	Services       []ServiceConfiguration
