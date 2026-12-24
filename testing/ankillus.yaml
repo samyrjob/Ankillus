@@ -1,0 +1,23 @@
+project:
+  name: name test
+  description: no description
+services:
+- name: backend
+  language: java
+  runtime_version: "27"
+  entry_points:
+  - '"cmd/root.go"'
+  - '"cmd/main.go"'
+  build_command: '"go build -o /. ankillus"'
+  start_command: '"go run ankillus"'
+  ports:
+  - 8080
+  - 4244
+  environment_variables:
+    testenv: "123456789"
+    testenv2: "12345678963214789"
+infrastructure:
+  cpus: 1
+  memory: 512
+  replicas: 1
+  deployment_region: eu-west
