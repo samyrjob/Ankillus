@@ -44,8 +44,10 @@ var InitCmd = &cobra.Command{
 			return err
 		}
 
+		projectDescriptionTrimmed := strings.TrimSpace(projectDescription)
+
 		projectConfiguration.ProjectName = projectNameTrimmed
-		projectConfiguration.ProjectDescription = strings.TrimSpace(projectDescription)
+		projectConfiguration.ProjectDescription = projectDescriptionTrimmed
 
 		fmt.Println("Project Created !")
 
@@ -98,8 +100,12 @@ func addService(newReader *bufio.Reader) error {
 	if err != nil {
 		return err
 	}
+	serviceNameTrimmed := strings.TrimSpace(serviceName)
+	if err = isValidName(&serviceNameTrimmed); err != nil {
+		return err
+	}
 
-	serviceConfiguration.ServiceName = serviceName
+	serviceConfiguration.ServiceName = serviceNameTrimmed
 
 	// language Choice
 	languageMenu := gocliselect.NewMenu("Language:")
@@ -128,8 +134,12 @@ func addService(newReader *bufio.Reader) error {
 	if err2 != nil {
 		return err2
 	}
+	runtimeVersionTrimmed := strings.TrimSpace(runtimeVersion)
+	if err = isValidName(&runtimeVersionTrimmed); err != nil {
+		return err
+	}
 
-	serviceConfiguration.RuntimeVersion = runtimeVersion
+	serviceConfiguration.RuntimeVersion = runtimeVersionTrimmed
 
 	//ENTRY POINT(S)
 	entryPoints, err3 := addEntryPoints(entryPoints, newReader)
@@ -146,7 +156,12 @@ func addService(newReader *bufio.Reader) error {
 		return err4
 	}
 
-	serviceConfiguration.BuildCommand = buildCommand
+	buildCommandTrimmed := strings.TrimSpace(buildCommand)
+	if err = isValidName(&buildCommandTrimmed); err != nil {
+		return err
+	}
+
+	serviceConfiguration.BuildCommand = buildCommandTrimmed
 
 	// Start command
 	fmt.Println("Start Command:")
@@ -155,8 +170,12 @@ func addService(newReader *bufio.Reader) error {
 	if err5 != nil {
 		return err5
 	}
+	startCommandTrimmed := strings.TrimSpace(startCommand)
+	if err = isValidName(&startCommandTrimmed); err != nil {
+		return err
+	}
 
-	serviceConfiguration.StartCommand = startCommand
+	serviceConfiguration.StartCommand = startCommandTrimmed
 
 	// Ports registration
 	ports, err6 := addPorts(ports, newReader)
@@ -187,7 +206,11 @@ func addEntryPoints(entryPoints []string, newReader *bufio.Reader) ([]string, er
 	if err != nil {
 		return nil, err
 	}
-	entryPoints = append(entryPoints, entryPoint)
+	entryPointTrimmed := strings.TrimSpace(entryPoint)
+	if err = isValidName(&entryPointTrimmed); err != nil {
+		return nil, err
+	}
+	entryPoints = append(entryPoints, entryPointTrimmed)
 
 	for noEntryPoint {
 
@@ -206,7 +229,11 @@ func addEntryPoints(entryPoints []string, newReader *bufio.Reader) ([]string, er
 			if err != nil {
 				return nil, err
 			}
-			entryPoints = append(entryPoints, entryPoint)
+			entryPointTrimmed := strings.TrimSpace(entryPoint)
+			if err = isValidName(&entryPointTrimmed); err != nil {
+				return nil, err
+			}
+			entryPoints = append(entryPoints, entryPointTrimmed)
 		}
 	}
 	return entryPoints, nil
@@ -223,7 +250,11 @@ func addPorts(ports []int, newReader *bufio.Reader) ([]int, error) {
 	if err != nil {
 		return nil, err
 	}
-	port, err1 := strconv.Atoi(strings.TrimSpace(portNumber))
+	portNumberTrimmed := strings.TrimSpace(portNumber)
+	if err = isValidName(&portNumberTrimmed); err != nil {
+		return nil, err
+	}
+	port, err1 := strconv.Atoi(portNumberTrimmed)
 	if err1 != nil {
 		return nil, err1
 	}
@@ -245,7 +276,11 @@ func addPorts(ports []int, newReader *bufio.Reader) ([]int, error) {
 			if err != nil {
 				return nil, err
 			}
-			port, err1 := strconv.Atoi(strings.TrimSpace(portNumber))
+			portNumberTrimmed := strings.TrimSpace(portNumber)
+			if err = isValidName(&portNumberTrimmed); err != nil {
+				return nil, err
+			}
+			port, err1 := strconv.Atoi(portNumberTrimmed)
 			if err1 != nil {
 				return nil, err1
 			}
@@ -277,6 +312,10 @@ func addEnvironmentVariables(environmentVariables map[string]string, newReader *
 			if err != nil {
 				return nil, err
 			}
+			environmentVariableTrimmed := strings.TrimSpace(environmentVariable)
+			if err = isValidName(&environmentVariableTrimmed); err != nil {
+				return nil, err
+			}
 			fmt.Println("Secret:")
 			fmt.Print(">")
 			environmentVariableSecret, err1 := newReader.ReadString('\n')
@@ -284,7 +323,7 @@ func addEnvironmentVariables(environmentVariables map[string]string, newReader *
 				return nil, err1
 			}
 
-			environmentVariables[environmentVariable] = environmentVariableSecret
+			environmentVariables[environmentVariableTrimmed] = environmentVariableSecret
 		} else if choice == "n" {
 			flag = false
 		}
