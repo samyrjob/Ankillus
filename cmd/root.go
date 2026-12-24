@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 
+	initcmd "ankillus/cmd/init"
+
 	"github.com/spf13/cobra"
 )
 
@@ -35,7 +37,7 @@ func init() {
 	rootCmd.Flags().BoolVarP(&titlecase, "title", "t", false, "Convert text to title case")
 	rootCmd.Flags().BoolVar(&wordcount, "words", false, "Count words in text")
 	rootCmd.Flags().BoolVar(&charcount, "chars", false, "Count characters in text")
-	rootCmd.AddCommand(initCmd)
+	rootCmd.AddCommand(initcmd.InitCmd)
 }
 
 func Execute() {
