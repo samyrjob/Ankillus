@@ -32,8 +32,46 @@ const (
 )
 
 type InfrastructureConfiguration struct {
-	CPU              string
-	Memory           string
+	CPUs             int
+	Memory           int
 	Replicas         int
-	DeploymentRegion string
+	DeploymentRegion DeploymentRegion
 }
+
+type DeploymentRegion string
+
+const (
+	// Europe
+	RegionEUWest    DeploymentRegion = "eu-west"
+	RegionEUCentral DeploymentRegion = "eu-central"
+	RegionEUNorth   DeploymentRegion = "eu-north"
+	RegionEUSouth   DeploymentRegion = "eu-south"
+
+	// North America
+	RegionUSEast    DeploymentRegion = "us-east"
+	RegionUSCentral DeploymentRegion = "us-central"
+	RegionUSWest    DeploymentRegion = "us-west"
+	RegionCACentral DeploymentRegion = "ca-central"
+	RegionCAWest    DeploymentRegion = "ca-west"
+
+	// South America
+	RegionSAEast DeploymentRegion = "sa-east"
+	RegionSAWest DeploymentRegion = "sa-west"
+
+	// Africa
+	RegionAFSouth DeploymentRegion = "af-south"
+
+	// Middle East
+	RegionMECentral DeploymentRegion = "me-central"
+	RegionMEWest    DeploymentRegion = "me-west"
+
+	// Asia
+	RegionAPSouth     DeploymentRegion = "ap-south"
+	RegionAPSoutheast DeploymentRegion = "ap-southeast"
+	RegionAPNortheast DeploymentRegion = "ap-northeast"
+	RegionAPEast      DeploymentRegion = "ap-east"
+
+	// Oceania
+	RegionOCEast  DeploymentRegion = "oc-east"
+	RegionOCSouth DeploymentRegion = "oc-south"
+)

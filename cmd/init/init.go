@@ -26,7 +26,7 @@ var InitCmd = &cobra.Command{
 
 		newReader := bufio.NewReader(os.Stdin)
 
-		fmt.Println("Project Configuration: \n\n\n")
+		fmt.Println("Project Configuration \n\n\n")
 		fmt.Println("Project Name: ")
 		projectName, err := newReader.ReadString('\n')
 		if err != nil {
@@ -38,7 +38,7 @@ var InitCmd = &cobra.Command{
 			return err
 		}
 
-		fmt.Println("Description: ")
+		fmt.Println("Description \n\n\n")
 		projectDescription, err = newReader.ReadString('\n')
 		if err != nil {
 			return err
@@ -52,8 +52,12 @@ var InitCmd = &cobra.Command{
 		fmt.Println("Project Created !")
 
 		// Services Configuration
-		fmt.Println("Services Configuration: \n\n\n")
+		fmt.Println("Services Configuration \n\n\n")
 		addService(newReader)
+
+		// Infrastructure Configuration
+		fmt.Println("Infrastructure Configuration \n\n\n")
+		configureInfrastructure(newReader)
 
 		return nil
 	},
@@ -349,5 +353,169 @@ func addEnvironmentVariables(environmentVariables map[string]string, newReader *
 
 	}
 	return environmentVariables, nil
+
+}
+
+func configureInfrastructure(newReader *bufio.Reader) error {
+
+	var infrastructureConfiguration InfrastructureConfiguration
+
+	// VARIABLES DEFINTION
+	var cpus int
+	var memory int
+	var replicas int
+	var deploymentRegion DeploymentRegion
+
+	cpus, err := addCpus(cpus, newReader)
+	if err != nil {
+		return err
+	}
+	infrastructureConfiguration.CPUs = cpus
+
+	// Memory
+	fmt.Println("Memory (default: 512 MB):")
+	fmt.Print(">")
+
+	memoryChoice, err1 := newReader.ReadString('\n')
+	if err1 != nil {
+		return err1
+	}
+	memoryChoiceTrimmed := strings.TrimSpace(memoryChoice)
+	if err = isValidName(&memoryChoiceTrimmed); err != nil {
+		memory = 512
+		infrastructureConfiguration.Memory = memory
+
+	} else {
+		memory, err1 = strconv.Atoi(memoryChoiceTrimmed)
+		if err1 != nil {
+			return err1
+		}
+
+		infrastructureConfiguration.Memory = memory
+
+	}
+
+	// Replicas (default: 1):
+	// > 2
+
+	fmt.Println("Replicas (default: 1):")
+	fmt.Print(">")
+
+	replicasChoice, err1 := newReader.ReadString('\n')
+	if err1 != nil {
+		return err1
+	}
+	replicasChoiceTrimmed := strings.TrimSpace(replicasChoice)
+	if err = isValidName(&replicasChoiceTrimmed); err != nil {
+		replicas = 1
+		infrastructureConfiguration.Replicas = replicas
+
+	} else {
+		replicas, err1 = strconv.Atoi(replicasChoiceTrimmed)
+		if err1 != nil {
+			return err1
+		}
+
+		infrastructureConfiguration.Replicas = replicas
+
+	}
+
+	// Deployment Region (default: eu-west):
+	// > [Enter]
+
+	fmt.Println("Deployment Region (default: eu-west):")
+	fmt.Print(">")
+
+	deploymentRegionMenu := gocliselect.NewMenu("Select a deployment region:")
+
+	// Europe
+	deploymentRegionMenu.AddItem("Europe West", string(RegionEUWest))
+	deploymentRegionMenu.AddItem("Europe Central", string(RegionEUCentral))
+	deploymentRegionMenu.AddItem("Europe North", string(RegionEUNorth))
+	deploymentRegionMenu.AddItem("Europe South", string(RegionEUSouth))
+
+	// North America
+	deploymentRegionMenu.AddItem("US East", string(RegionUSEast))
+	deploymentRegionMenu.AddItem("US Central", string(RegionUSCentral))
+	deploymentRegionMenu.AddItem("US West", string(RegionUSWest))
+	deploymentRegionMenu.AddItem("Canada Central", string(RegionCACentral))
+	deploymentRegionMenu.AddItem("Canada West", string(RegionCAWest))
+
+	// South America
+	deploymentRegionMenu.AddItem("South America East", string(RegionSAEast))
+	deploymentRegionMenu.AddItem("South America West", string(RegionSAWest))
+
+	// Africa
+	deploymentRegionMenu.AddItem("Africa South", string(RegionAFSouth))
+
+	// Middle East
+	deploymentRegionMenu.AddItem("Middle East Central", string(RegionMECentral))
+	deploymentRegionMenu.AddItem("Middle East West", string(RegionMEWest))
+
+	// Asia
+	deploymentRegionMenu.AddItem("Asia South", string(RegionAPSouth))
+	deploymentRegionMenu.AddItem("Asia Southeast", string(RegionAPSoutheast))
+	deploymentRegionMenu.AddItem("Asia Northeast", string(RegionAPNortheast))
+	deploymentRegionMenu.AddItem("Asia East", string(RegionAPEast))
+
+	// Oceania
+	deploymentRegionMenu.AddItem("Oceania East", string(RegionOCEast))
+	deploymentRegionMenu.AddItem("Oceania South", string(RegionOCSouth))
+
+	deploymentRegionChoice := deploymentRegionMenu.Display()
+
+	deploymentRegion = DeploymentRegion(deploymentRegionChoice)
+	infrastructureConfiguration.DeploymentRegion = deploymentRegion
+
+	return nil
+
+}
+
+func addCpus(cpus int, newReader *bufio.Reader) (int, error) {
+
+	// Number of CPUs
+	// CPU (default: 1 CPU):
+	// > 12
+
+	// Error: CPU must be between 1 and 8.
+	// Please enter a valid value:
+	// > 4
+	flag := true
+
+	fmt.Println("CPU (default: 1 CPU):")
+	fmt.Print(">")
+	for flag {
+		numberOfCpus, err := newReader.ReadString('\n')
+		if err != nil {
+			return 1, err
+
+		}
+		numberOfCpusTrimmed := strings.TrimSpace(numberOfCpus)
+		if err = isValidName(&numberOfCpusTrimmed); err != nil {
+			cpus = 1
+			flag = false
+
+		} else {
+			var err1 error
+			cpus, err1 = strconv.Atoi(numberOfCpusTrimmed)
+			if err1 != nil {
+				fmt.Println("Invalid input: please enter an integer.")
+				fmt.Print(">")
+				continue
+			}
+			if cpus > 8 || cpus < 1 {
+				fmt.Println("Error: CPU must be between 1 and 8.")
+				fmt.Println("Please enter a valid value")
+				fmt.Print(">")
+
+			} else {
+				flag = false
+			}
+
+		}
+
+	}
+
+	return cpus, nil
 
 }
