@@ -2,7 +2,10 @@ module ankillus
 
 go 1.25.6
 
-require github.com/spf13/cobra v1.10.2
+require (
+	github.com/spf13/cobra v1.10.2
+	gopkg.in/yaml.v2 v2.4.0
+)
 
 require (
 	github.com/buger/goterm v1.0.3 // indirect

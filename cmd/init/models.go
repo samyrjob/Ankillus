@@ -1,25 +1,30 @@
 package init
 
+type Entry struct {
+	Path   string
+	Config *Configuration
+}
+
 type Configuration struct {
-	Project        ProjectConfiguration
-	Services       []ServiceConfiguration
-	Infrastructure InfrastructureConfiguration
+	Project        ProjectConfiguration        `yaml:"project"`
+	Services       []ServiceConfiguration      `yaml:"services"`
+	Infrastructure InfrastructureConfiguration `yaml:"infrastructure"`
 }
 
 type ProjectConfiguration struct {
-	ProjectName        string
-	ProjectDescription string
+	ProjectName        string `yaml:"name"`
+	ProjectDescription string `yaml:"description,omitempty"`
 }
 
 type ServiceConfiguration struct {
-	ServiceName          string
-	Language             Language
-	RuntimeVersion       string
-	EntryPoints          []string
-	BuildCommand         string
-	StartCommand         string
-	Ports                []int
-	EnvironmentVariables map[string]string
+	ServiceName          string            `yaml:"name"`
+	Language             Language          `yaml:"language"`
+	RuntimeVersion       string            `yaml:"runtime_version"`
+	EntryPoints          []string          `yaml:"entry_points"`
+	BuildCommand         string            `yaml:"build_command"`
+	StartCommand         string            `yaml:"start_command"`
+	Ports                []int             `yaml:"ports"`
+	EnvironmentVariables map[string]string `yaml:"environment_variables,omitempty"`
 }
 
 type Language string
@@ -32,10 +37,10 @@ const (
 )
 
 type InfrastructureConfiguration struct {
-	CPUs             int
-	Memory           int
-	Replicas         int
-	DeploymentRegion DeploymentRegion
+	CPUs             int              `yaml:"cpus"`
+	Memory           int              `yaml:"memory"`
+	Replicas         int              `yaml:"replicas"`
+	DeploymentRegion DeploymentRegion `yaml:"deployment_region"`
 }
 
 type DeploymentRegion string
