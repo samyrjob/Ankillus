@@ -72,7 +72,18 @@ func isValidName(projectName *string) error {
 		return errors.New("project name cannot be empty")
 	}
 
-	// 3. Return true if both validations pass
+	// 3. Return nil if both validations pass
+	return nil
+}
+
+func isValidPort(portNumber int) error {
+
+	//Validate the inserted port between 1–65535
+	if portNumber > 65535 || portNumber < 1 {
+		return errors.New("Port number must be between range 1-65535")
+	}
+
+	// 3. Return nil if port number is within range 1 - 65535
 	return nil
 }
 
@@ -258,6 +269,10 @@ func addPorts(ports []int, newReader *bufio.Reader) ([]int, error) {
 	if err1 != nil {
 		return nil, err1
 	}
+	err2 := isValidPort(port)
+	if err2 != nil {
+		return nil, err2
+	}
 	ports = append(ports, port)
 
 	for flag {
@@ -283,6 +298,10 @@ func addPorts(ports []int, newReader *bufio.Reader) ([]int, error) {
 			port, err1 := strconv.Atoi(portNumberTrimmed)
 			if err1 != nil {
 				return nil, err1
+			}
+			err2 := isValidPort(port)
+			if err2 != nil {
+				return nil, err2
 			}
 			ports = append(ports, port)
 
