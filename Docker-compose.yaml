@@ -1,0 +1,48 @@
+services:
+  postgresql:
+    image: postgres:17
+    container_name: postgresql_ankillus
+
+    ports:
+      - "5432:5432"
+
+    environment:
+      POSTGRES_DB: ankillus_DB
+      POSTGRES_USER: ankillus_user
+      POSTGRES_PASSWORD: ankillus_password
+
+    volumes:
+      - ankillus_db_data:/var/lib/postgresql/data
+    backup:
+      image: jhaeger/postgres-backup:latest
+      environment:
+        - CRON_TIMER=0 2 * * *
+        - BACKUP_DB_HOST= postgresql
+        - BACKUP_DB= postgresql_backup
+        - BACKUP_DB_USER=ankillus_user_backup
+        - BACKUP_DB_PASSWORD=ankillus_password_backup
+      volumes:
+        - ankillus_backup_volume:/root/backups
+      depends_on:
+        - db
+
+  control_plane:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: futura-k6
+
+    profiles:
+      - testing
+
+    working_dir: /scripts
+
+    volumes:
+      - ./k6:/scripts
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  ankillus_db_data:
+  ankillus_backup_volume
