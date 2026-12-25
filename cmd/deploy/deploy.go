@@ -2,8 +2,10 @@ package deploy
 
 import (
 	initcmd "ankillus/cmd/init"
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 
@@ -48,6 +50,19 @@ var DeployCmd = &cobra.Command{
 			return err
 		}
 		fmt.Println(string(data))
+
+		request, err := http.NewRequest("POST", "http://127.0.0.1:8319/deploy-request", bytes.NewReader(data))
+		if err != nil {
+			return err
+		}
+		request.Header.Set("Content-Type", "application/json")
+
+		var client http.Client
+		response, err := client.Do(request)
+		if err != nil {
+			return err
+		}
+		defer response.Body.Close()
 
 		return nil
 	},
