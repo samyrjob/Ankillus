@@ -6,25 +6,25 @@ type Entry struct {
 }
 
 type Configuration struct {
-	Project        ProjectConfiguration        `yaml:"project"`
-	Services       []ServiceConfiguration      `yaml:"services"`
-	Infrastructure InfrastructureConfiguration `yaml:"infrastructure"`
+	Project        ProjectConfiguration        `yaml:"project" json:"project"`
+	Services       []ServiceConfiguration      `yaml:"services" json:"services"`
+	Infrastructure InfrastructureConfiguration `yaml:"infrastructure" json:"infrastructure"`
 }
 
 type ProjectConfiguration struct {
-	ProjectName        string `yaml:"name"`
-	ProjectDescription string `yaml:"description,omitempty"`
+	ProjectName        string `yaml:"name" json:"name"`
+	ProjectDescription string `yaml:"description,omitempty" json:"description,omitempty"`
 }
 
 type ServiceConfiguration struct {
-	ServiceName          string            `yaml:"name"`
-	Language             Language          `yaml:"language"`
-	RuntimeVersion       string            `yaml:"runtime_version"`
-	EntryPoints          []string          `yaml:"entry_points"`
-	BuildCommand         string            `yaml:"build_command"`
-	StartCommand         string            `yaml:"start_command"`
-	Ports                []int             `yaml:"ports"`
-	EnvironmentVariables map[string]string `yaml:"environment_variables,omitempty"`
+	ServiceName          string            `yaml:"name" json:"name"`
+	Language             Language          `yaml:"language" json:"language"`
+	RuntimeVersion       string            `yaml:"runtime_version" json:"runtime_version"`
+	EntryPoints          []string          `yaml:"entry_points" json:"entry_points"`
+	BuildCommand         string            `yaml:"build_command" json:"build_command"`
+	StartCommand         string            `yaml:"start_command" json:"start_command"`
+	Ports                []int             `yaml:"ports" json:"ports"`
+	EnvironmentVariables map[string]string `yaml:"environment_variables,omitempty" json:"environment_variables,omitempty"`
 }
 
 type Language string
@@ -37,10 +37,10 @@ const (
 )
 
 type InfrastructureConfiguration struct {
-	CPUs             int              `yaml:"cpus"`
-	Memory           int              `yaml:"memory"`
-	Replicas         int              `yaml:"replicas"`
-	DeploymentRegion DeploymentRegion `yaml:"deployment_region"`
+	CPUs             int              `yaml:"cpus" json:"cpus"`
+	Memory           int              `yaml:"memory" json:"memory"`
+	Replicas         int              `yaml:"replicas" json:"replicas"`
+	DeploymentRegion DeploymentRegion `yaml:"deployment_region" json:"deployment_region"`
 }
 
 type DeploymentRegion string

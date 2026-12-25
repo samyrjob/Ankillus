@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 
+	deploycmd "ankillus/cmd/deploy"
 	initcmd "ankillus/cmd/init"
 
 	"github.com/spf13/cobra"
@@ -32,12 +33,8 @@ Multiple formatting options can be applied simultaneously.`,
 }
 
 func init() {
-	rootCmd.Flags().BoolVarP(&uppercase, "upper", "u", false, "Convert text to uppercase")
-	rootCmd.Flags().BoolVarP(&lowercase, "lower", "l", false, "Convert text to lowercase")
-	rootCmd.Flags().BoolVarP(&titlecase, "title", "t", false, "Convert text to title case")
-	rootCmd.Flags().BoolVar(&wordcount, "words", false, "Count words in text")
-	rootCmd.Flags().BoolVar(&charcount, "chars", false, "Count characters in text")
 	rootCmd.AddCommand(initcmd.InitCmd)
+	rootCmd.AddCommand(deploycmd.DeployCmd)
 }
 
 func Execute() {
