@@ -10,6 +10,8 @@ services:
       POSTGRES_DB: ankillus_DB
       POSTGRES_USER: ankillus_user
       POSTGRES_PASSWORD: ankillus_password
+      BACKUP_DB_USER: ankillus_user_backup
+      BACKUP_DB_PASSWORD: ankillus_password_backup
 
     volumes:
       - ankillus_db_data:/var/lib/postgresql/data
@@ -21,6 +23,7 @@ services:
       - BACKUP_DB=ankillus_DB
       - BACKUP_DB_USER=ankillus_user_backup
       - BACKUP_DB_PASSWORD=ankillus_password_backup
+    
     volumes:
       - ankillus_backup_volume:/root/backups
     depends_on:
