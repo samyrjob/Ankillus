@@ -6,28 +6,29 @@ services:
     ports:
       - "5432:5432"
 
-    environment:
-      POSTGRES_DB: ankillus_DB
-      POSTGRES_USER: ankillus_user
-      POSTGRES_PASSWORD: ankillus_password
-      BACKUP_DB_USER: ankillus_user_backup
-      BACKUP_DB_PASSWORD: ankillus_password_backup
+    env_file: ".env"
 
     volumes:
       - ankillus_db_data:/var/lib/postgresql/data
+
+      - type: bind
+        source: ./database/init
+        target: /docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s
   backup:
     image: jhaeger/postgres-backup:latest
-    environment:
-      - CRON_TIMER=0 2 * * *
-      - BACKUP_DB_HOST=postgresql
-      - BACKUP_DB=ankillus_DB
-      - BACKUP_DB_USER=ankillus_user_backup
-      - BACKUP_DB_PASSWORD=ankillus_password_backup
+    env_file: ".env"
     
     volumes:
       - ankillus_backup_volume:/root/backups
     depends_on:
-      - postgresql
+      postgresql:
+        condition: service_healthy
 
   control_plane:
     build:
@@ -46,4 +47,4 @@ services:
 
 volumes:
   ankillus_db_data:
-  ankillus_backup_volume
+  ankillus_backup_volume:

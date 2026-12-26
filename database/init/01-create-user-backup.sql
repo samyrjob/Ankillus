@@ -5,6 +5,9 @@
 CREATE ROLE :"backup_db_user"
 WITH LOGIN PASSWORD :'backup_db_password';
 GRANT SELECT ON ALL TABLES IN SCHEMA PUBLIC TO :"backup_db_user";
+
+GRANT USAGE ON SCHEMA PUBLIC TO :"backup_db_user";
+
 GRANT SELECT  ON ALL SEQUENCES IN SCHEMA PUBLIC TO :"backup_db_user";
 
 SELECT set_config('ankillus.backup_role', :'backup_db_user', false);
