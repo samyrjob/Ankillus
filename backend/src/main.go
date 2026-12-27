@@ -5,6 +5,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"os"
 )
 
 func main() {
@@ -33,9 +34,9 @@ func main() {
 		}
 	})
 
-	port := ":8319"
+	port := os.Getenv("PORT")
 	fmt.Println("Server is running on port" + port)
 
 	// Start server on port specified above
-	log.Fatal(http.ListenAndServe(fmt.Sprintf(`127.0.0.1%s`, port), nil))
+	log.Fatal(http.ListenAndServe(fmt.Sprintf(`0.0.0.0:%s`, port), nil))
 }
