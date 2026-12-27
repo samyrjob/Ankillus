@@ -1,0 +1,5 @@
+## Database Schema
+
+The following diagram illustrates the Control Plane's PostgreSQL database structure, including project deployments, services, and their execution histories.
+
+![Ankillus Database Schema](docs/images/database-schema-design.drawio.png)
