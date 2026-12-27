@@ -6,9 +6,8 @@ type Entry struct {
 }
 
 type Configuration struct {
-	Project        ProjectConfiguration        `yaml:"project" json:"project"`
-	Services       []ServiceConfiguration      `yaml:"services" json:"services"`
-	Infrastructure InfrastructureConfiguration `yaml:"infrastructure" json:"infrastructure"`
+	Project  ProjectConfiguration   `yaml:"project" json:"project"`
+	Services []ServiceConfiguration `yaml:"services" json:"services"`
 }
 
 type ProjectConfiguration struct {
@@ -17,14 +16,15 @@ type ProjectConfiguration struct {
 }
 
 type ServiceConfiguration struct {
-	ServiceName          string            `yaml:"name" json:"name"`
-	Language             Language          `yaml:"language" json:"language"`
-	RuntimeVersion       string            `yaml:"runtime_version" json:"runtime_version"`
-	EntryPoints          []string          `yaml:"entry_points" json:"entry_points"`
-	BuildCommand         string            `yaml:"build_command" json:"build_command"`
-	StartCommand         string            `yaml:"start_command" json:"start_command"`
-	Ports                []int             `yaml:"ports" json:"ports"`
-	EnvironmentVariables map[string]string `yaml:"environment_variables,omitempty" json:"environment_variables,omitempty"`
+	ServiceName          string                      `yaml:"name" json:"name"`
+	Language             Language                    `yaml:"language" json:"language"`
+	RuntimeVersion       string                      `yaml:"runtime_version" json:"runtime_version"`
+	EntryPoints          []string                    `yaml:"entry_points" json:"entry_points"`
+	BuildCommand         string                      `yaml:"build_command" json:"build_command"`
+	StartCommand         string                      `yaml:"start_command" json:"start_command"`
+	Ports                []int                       `yaml:"ports" json:"ports"`
+	EnvironmentVariables map[string]string           `yaml:"environment_variables,omitempty" json:"environment_variables,omitempty"`
+	Infrastructure       InfrastructureConfiguration `yaml:"infrastructure" json:"infrastructure"`
 }
 
 type Language string
