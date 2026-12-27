@@ -1,4 +1,4 @@
-FROM golang:1.28
+FROM golang:1.28-rc
 
 WORKDIR /usr/src/control_plane
 

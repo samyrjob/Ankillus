@@ -151,6 +151,16 @@ func addServiceConfiguration(serviceConfiguration ServiceConfiguration, newReade
 
 	serviceConfiguration.EnvironmentVariables = environmentVariables
 
+	// Infrastructure Configuration
+	fmt.Println("Infrastructure Configuration\n\n\n")
+
+	infrastructureConfiguration, err := configureInfrastructure(newReader)
+	if err != nil {
+		return ServiceConfiguration{}, err
+	}
+
+	serviceConfiguration.Infrastructure = infrastructureConfiguration
+
 	return serviceConfiguration, nil
 }
 

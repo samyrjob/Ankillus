@@ -35,18 +35,9 @@ var InitCmd = &cobra.Command{
 			return err
 		}
 
-		// Infrastructure Configuration
-		fmt.Println("Infrastructure Configuration\n\n\n")
-
-		infrastructureConfiguration, err := configureInfrastructure(newReader)
-		if err != nil {
-			return err
-		}
-
 		// Assemble Configuration
 		configuration.Project = projectConfiguration
 		configuration.Services = serviceConfigurations
-		configuration.Infrastructure = infrastructureConfiguration
 
 		// Save Configuration
 		newEntry := Entry{
