@@ -1,10 +1,5 @@
 package configuration
 
-type Entry struct {
-	Path   string
-	Config *Configuration
-}
-
 type Configuration struct {
 	Project  ProjectConfiguration   `yaml:"project" json:"project"`
 	Services []ServiceConfiguration `yaml:"services" json:"services"`

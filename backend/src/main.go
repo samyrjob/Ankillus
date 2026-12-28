@@ -2,12 +2,19 @@ package main
 
 import (
 	config "ankillus/pkg/configuration"
+	"context"
+	"control_plane/src/model"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"io"
 	"log"
 	"net/http"
 	"os"
+
+	"github.com/uptrace/bun"
+	"github.com/uptrace/bun/dialect/pgdialect"
+	"github.com/uptrace/bun/driver/pgdriver"
 )
 
 func main() {
@@ -18,6 +25,7 @@ func main() {
 		fmt.Fprintf(w, "Health endpoint checked !")
 	})
 	http.HandleFunc("/deploy-request", func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.Background()
 		if r.Method == http.MethodPost {
 			defer r.Body.Close()
 			fmt.Fprintf(w, "POST request received successfully")
@@ -31,6 +39,70 @@ func main() {
 			err = json.Unmarshal(contentRequest, &configuration)
 			if err != nil {
 				return
+			}
+
+			user := os.Getenv("POSTGRES_USER")
+			password := os.Getenv("POSTGRES_PASSWORD")
+			dbName := os.Getenv("POSTGRES_DB")
+			dbPort := os.Getenv("POSTGRES_PORT")
+
+			stringPsqlConnector := fmt.Sprintf("postgres://%s:%s@postgresql:%s/%s?sslmode=disable", user, password, dbPort, dbName)
+
+			// Using pgdriver (recommended)
+			sqldb := sql.OpenDB(pgdriver.NewConnector(
+				pgdriver.WithDSN(stringPsqlConnector),
+			))
+			db := bun.NewDB(sqldb, pgdialect.New())
+
+			// Using object helper for cleaner syntax
+			projectDeployment := &config.ProjectConfiguration{
+				ProjectName:        configuration.Project.ProjectName,
+				ProjectDescription: configuration.Project.ProjectDescription,
+			}
+
+			projectDeploymentToInsert := model.ProjectDeployment{
+				ProjectName:        projectDeployment.ProjectName,
+				ProjectDescription: projectDeployment.ProjectDescription,
+			}
+
+			_, err = db.NewInsert().Model(&projectDeploymentToInsert).Exec(ctx)
+			if err != nil {
+				panic(err)
+			}
+
+			for _, service := range configuration.Services {
+				serviceConfiguration := &config.ServiceConfiguration{
+					ServiceName:          service.ServiceName,
+					Language:             service.Language,
+					RuntimeVersion:       service.RuntimeVersion,
+					EntryPoints:          service.EntryPoints,
+					BuildCommand:         service.BuildCommand,
+					StartCommand:         service.StartCommand,
+					Ports:                service.Ports,
+					EnvironmentVariables: service.EnvironmentVariables,
+					Infrastructure:       service.Infrastructure,
+				}
+
+				serviceConfigurationToInsert := model.Service{
+					ServiceName:          serviceConfiguration.ServiceName,
+					Language:             string(serviceConfiguration.Language),
+					RuntimeVersion:       serviceConfiguration.RuntimeVersion,
+					EntryPoints:          serviceConfiguration.EntryPoints,
+					BuildCommand:         serviceConfiguration.BuildCommand,
+					StartCommand:         serviceConfiguration.StartCommand,
+					Ports:                serviceConfiguration.Ports,
+					EnvironmentVariables: serviceConfiguration.EnvironmentVariables,
+					CPUs:                 serviceConfiguration.Infrastructure.CPUs,
+					Memory:               serviceConfiguration.Infrastructure.Memory,
+					Replicas:             serviceConfiguration.Infrastructure.Replicas,
+					DeploymentRegion:     string(serviceConfiguration.Infrastructure.DeploymentRegion),
+					ProjectDeploymentID:  projectDeploymentToInsert.ID,
+				}
+
+				_, err = db.NewInsert().Model(&serviceConfigurationToInsert).Exec(ctx)
+				if err != nil {
+					panic(err)
+				}
 			}
 
 		} else {
