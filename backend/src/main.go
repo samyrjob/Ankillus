@@ -45,7 +45,7 @@ func main() {
 			dbName := os.Getenv("POSTGRES_DB")
 			dbPort := os.Getenv("POSTGRES_PORT")
 
-			stringPsqlConnector := fmt.Sprintf("postgres://%s:%s@localhost:%s/%s?sslmode=disable", user, password, dbPort, dbName)
+			stringPsqlConnector := fmt.Sprintf("postgres://%s:%s@postgresql:%s/%s?sslmode=disable", user, password, dbPort, dbName)
 
 			// Using pgdriver (recommended)
 			sqldb := sql.OpenDB(pgdriver.NewConnector(
