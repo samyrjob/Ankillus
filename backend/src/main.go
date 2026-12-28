@@ -2,12 +2,18 @@ package main
 
 import (
 	config "ankillus/pkg/configuration"
+	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"io"
 	"log"
 	"net/http"
 	"os"
+
+	"github.com/uptrace/bun"
+	"github.com/uptrace/bun/dialect/pgdialect"
+	"github.com/uptrace/bun/driver/pgdriver"
 )
 
 func main() {
@@ -18,6 +24,7 @@ func main() {
 		fmt.Fprintf(w, "Health endpoint checked !")
 	})
 	http.HandleFunc("/deploy-request", func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.Background()
 		if r.Method == http.MethodPost {
 			defer r.Body.Close()
 			fmt.Fprintf(w, "POST request received successfully")
@@ -31,6 +38,30 @@ func main() {
 			err = json.Unmarshal(contentRequest, &configuration)
 			if err != nil {
 				return
+			}
+
+			user := os.Getenv("POSTGRES_USER")
+			password := os.Getenv("POSTGRES_PASSWORD")
+			dbName := os.Getenv("POSTGRES_DB")
+			dbPort := os.Getenv("POSTGRES_PORT")
+
+			stringPsqlConnector := fmt.Sprintf("postgres://%s:%s@localhost:%s/%s?sslmode=disable", user, password, dbPort, dbName)
+
+			// Using pgdriver (recommended)
+			sqldb := sql.OpenDB(pgdriver.NewConnector(
+				pgdriver.WithDSN(stringPsqlConnector),
+			))
+			db := bun.NewDB(sqldb, pgdialect.New())
+
+			// Using object helper for cleaner syntax
+			projectDeployment := &config.ProjectConfiguration{
+				ProjectName:        configuration.Project.ProjectName,
+				ProjectDescription: configuration.Project.ProjectDescription,
+			}
+
+			_, err = db.NewInsert().Model(projectDeployment).Exec(ctx)
+			if err != nil {
+				panic(err)
 			}
 
 		} else {
