@@ -3,6 +3,7 @@ package main
 import (
 	config "ankillus/pkg/configuration"
 	"context"
+	"control_plane/src/model"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -59,9 +60,49 @@ func main() {
 				ProjectDescription: configuration.Project.ProjectDescription,
 			}
 
-			_, err = db.NewInsert().Model(projectDeployment).Exec(ctx)
+			projectDeploymentToInsert := model.ProjectDeployment{
+				ProjectName:        projectDeployment.ProjectName,
+				ProjectDescription: projectDeployment.ProjectDescription,
+			}
+
+			_, err = db.NewInsert().Model(&projectDeploymentToInsert).Exec(ctx)
 			if err != nil {
 				panic(err)
+			}
+
+			for _, service := range configuration.Services {
+				serviceConfiguration := &config.ServiceConfiguration{
+					ServiceName:          service.ServiceName,
+					Language:             service.Language,
+					RuntimeVersion:       service.RuntimeVersion,
+					EntryPoints:          service.EntryPoints,
+					BuildCommand:         service.BuildCommand,
+					StartCommand:         service.StartCommand,
+					Ports:                service.Ports,
+					EnvironmentVariables: service.EnvironmentVariables,
+					Infrastructure:       service.Infrastructure,
+				}
+
+				serviceConfigurationToInsert := model.Service{
+					ServiceName:          serviceConfiguration.ServiceName,
+					Language:             string(serviceConfiguration.Language),
+					RuntimeVersion:       serviceConfiguration.RuntimeVersion,
+					EntryPoints:          serviceConfiguration.EntryPoints,
+					BuildCommand:         serviceConfiguration.BuildCommand,
+					StartCommand:         serviceConfiguration.StartCommand,
+					Ports:                serviceConfiguration.Ports,
+					EnvironmentVariables: serviceConfiguration.EnvironmentVariables,
+					CPUs:                 serviceConfiguration.Infrastructure.CPUs,
+					Memory:               serviceConfiguration.Infrastructure.Memory,
+					Replicas:             serviceConfiguration.Infrastructure.Replicas,
+					DeploymentRegion:     string(serviceConfiguration.Infrastructure.DeploymentRegion),
+					ProjectDeploymentID:  projectDeploymentToInsert.ID,
+				}
+
+				_, err = db.NewInsert().Model(&serviceConfigurationToInsert).Exec(ctx)
+				if err != nil {
+					panic(err)
+				}
 			}
 
 		} else {
