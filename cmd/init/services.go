@@ -6,18 +6,20 @@ import (
 	"strconv"
 	"strings"
 
+	config "ankillus/pkg/configuration"
+
 	"github.com/nexidian/gocliselect"
 )
 
-func addServices(newReader *bufio.Reader) ([]ServiceConfiguration, error) {
+func addServices(newReader *bufio.Reader) ([]config.ServiceConfiguration, error) {
 
-	var serviceConfigurations []ServiceConfiguration
+	var serviceConfigurations []config.ServiceConfiguration
 
 	for {
 		fmt.Println("Service Name:")
 		fmt.Print(">")
 
-		var serviceConfiguration ServiceConfiguration
+		var serviceConfiguration config.ServiceConfiguration
 
 		serviceConfiguration, err := addServiceConfiguration(serviceConfiguration, newReader)
 		if err != nil {
@@ -40,17 +42,17 @@ func addServices(newReader *bufio.Reader) ([]ServiceConfiguration, error) {
 	}
 }
 
-func addServiceConfiguration(serviceConfiguration ServiceConfiguration, newReader *bufio.Reader) (ServiceConfiguration, error) {
+func addServiceConfiguration(serviceConfiguration config.ServiceConfiguration, newReader *bufio.Reader) (config.ServiceConfiguration, error) {
 
 	// Service Name
 	serviceName, err := newReader.ReadString('\n')
 	if err != nil {
-		return ServiceConfiguration{}, err
+		return config.ServiceConfiguration{}, err
 	}
 
 	serviceNameTrimmed := strings.TrimSpace(serviceName)
 	if err = isValidName(&serviceNameTrimmed); err != nil {
-		return ServiceConfiguration{}, err
+		return config.ServiceConfiguration{}, err
 	}
 
 	serviceConfiguration.ServiceName = serviceNameTrimmed
@@ -64,17 +66,17 @@ func addServiceConfiguration(serviceConfiguration ServiceConfiguration, newReade
 
 	languageChoice := languageMenu.Display()
 
-	var language Language
+	var language config.Language
 
 	switch languageChoice {
 	case "node":
-		language = LanguageNodeJS
+		language = config.LanguageNodeJS
 	case "go":
-		language = LanguageGo
+		language = config.LanguageGo
 	case "python":
-		language = LanguagePython
+		language = config.LanguagePython
 	case "java":
-		language = LanguageJava
+		language = config.LanguageJava
 	}
 
 	serviceConfiguration.Language = language
@@ -85,12 +87,12 @@ func addServiceConfiguration(serviceConfiguration ServiceConfiguration, newReade
 
 	runtimeVersion, err := newReader.ReadString('\n')
 	if err != nil {
-		return ServiceConfiguration{}, err
+		return config.ServiceConfiguration{}, err
 	}
 
 	runtimeVersionTrimmed := strings.TrimSpace(runtimeVersion)
 	if err = isValidName(&runtimeVersionTrimmed); err != nil {
-		return ServiceConfiguration{}, err
+		return config.ServiceConfiguration{}, err
 	}
 
 	serviceConfiguration.RuntimeVersion = runtimeVersionTrimmed
@@ -98,7 +100,7 @@ func addServiceConfiguration(serviceConfiguration ServiceConfiguration, newReade
 	// Entry Points
 	entryPoints, err := addEntryPoints(newReader)
 	if err != nil {
-		return ServiceConfiguration{}, err
+		return config.ServiceConfiguration{}, err
 	}
 
 	serviceConfiguration.EntryPoints = entryPoints
@@ -109,12 +111,12 @@ func addServiceConfiguration(serviceConfiguration ServiceConfiguration, newReade
 
 	buildCommand, err := newReader.ReadString('\n')
 	if err != nil {
-		return ServiceConfiguration{}, err
+		return config.ServiceConfiguration{}, err
 	}
 
 	buildCommandTrimmed := strings.TrimSpace(buildCommand)
 	if err = isValidName(&buildCommandTrimmed); err != nil {
-		return ServiceConfiguration{}, err
+		return config.ServiceConfiguration{}, err
 	}
 
 	serviceConfiguration.BuildCommand = buildCommandTrimmed
@@ -125,12 +127,12 @@ func addServiceConfiguration(serviceConfiguration ServiceConfiguration, newReade
 
 	startCommand, err := newReader.ReadString('\n')
 	if err != nil {
-		return ServiceConfiguration{}, err
+		return config.ServiceConfiguration{}, err
 	}
 
 	startCommandTrimmed := strings.TrimSpace(startCommand)
 	if err = isValidName(&startCommandTrimmed); err != nil {
-		return ServiceConfiguration{}, err
+		return config.ServiceConfiguration{}, err
 	}
 
 	serviceConfiguration.StartCommand = startCommandTrimmed
@@ -138,7 +140,7 @@ func addServiceConfiguration(serviceConfiguration ServiceConfiguration, newReade
 	// Ports
 	ports, err := addPorts(newReader)
 	if err != nil {
-		return ServiceConfiguration{}, err
+		return config.ServiceConfiguration{}, err
 	}
 
 	serviceConfiguration.Ports = ports
@@ -146,7 +148,7 @@ func addServiceConfiguration(serviceConfiguration ServiceConfiguration, newReade
 	// Environment Variables
 	environmentVariables, err := addEnvironmentVariables(newReader)
 	if err != nil {
-		return ServiceConfiguration{}, err
+		return config.ServiceConfiguration{}, err
 	}
 
 	serviceConfiguration.EnvironmentVariables = environmentVariables
@@ -156,7 +158,7 @@ func addServiceConfiguration(serviceConfiguration ServiceConfiguration, newReade
 
 	infrastructureConfiguration, err := configureInfrastructure(newReader)
 	if err != nil {
-		return ServiceConfiguration{}, err
+		return config.ServiceConfiguration{}, err
 	}
 
 	serviceConfiguration.Infrastructure = infrastructureConfiguration

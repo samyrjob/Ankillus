@@ -3,6 +3,8 @@ package init
 import (
 	"os"
 
+	config "ankillus/pkg/configuration"
+
 	"gopkg.in/yaml.v2"
 )
 
@@ -23,7 +25,7 @@ func (r *Entry) Load() error {
 		return err
 	}
 
-	c := &Configuration{}
+	c := &config.Configuration{}
 
 	err = yaml.Unmarshal(buf, c)
 	if err != nil {

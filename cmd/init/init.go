@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 
+	config "ankillus/pkg/configuration"
+
 	"github.com/spf13/cobra"
 )
 
@@ -15,7 +17,7 @@ var InitCmd = &cobra.Command{
 
 		newReader := bufio.NewReader(os.Stdin)
 
-		var configuration Configuration
+		var configuration config.Configuration
 
 		// Project Configuration
 		fmt.Println("Project Settings Configuration\n\n\n")
