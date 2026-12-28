@@ -1,6 +1,8 @@
 package main
 
 import (
+	config "ankillus/pkg/configuration"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log"
@@ -25,6 +27,11 @@ func main() {
 				return
 			}
 			fmt.Println(string(contentRequest))
+			var configuration config.Configuration
+			err = json.Unmarshal(contentRequest, &configuration)
+			if err != nil {
+				return
+			}
 
 		} else {
 			w.Header().Set("Allow", "POST")

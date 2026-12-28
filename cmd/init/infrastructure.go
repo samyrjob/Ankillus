@@ -7,16 +7,18 @@ import (
 	"strings"
 
 	"github.com/nexidian/gocliselect"
+
+	config "ankillus/pkg/configuration"
 )
 
-func configureInfrastructure(newReader *bufio.Reader) (InfrastructureConfiguration, error) {
+func configureInfrastructure(newReader *bufio.Reader) (config.InfrastructureConfiguration, error) {
 
-	var infrastructureConfiguration InfrastructureConfiguration
+	var infrastructureConfiguration config.InfrastructureConfiguration
 
 	// CPUs
 	cpus, err := addCpus(newReader)
 	if err != nil {
-		return InfrastructureConfiguration{}, err
+		return config.InfrastructureConfiguration{}, err
 	}
 
 	infrastructureConfiguration.CPUs = cpus
@@ -24,7 +26,7 @@ func configureInfrastructure(newReader *bufio.Reader) (InfrastructureConfigurati
 	// Memory
 	memory, err := addMemory(newReader)
 	if err != nil {
-		return InfrastructureConfiguration{}, err
+		return config.InfrastructureConfiguration{}, err
 	}
 
 	infrastructureConfiguration.Memory = memory
@@ -32,7 +34,7 @@ func configureInfrastructure(newReader *bufio.Reader) (InfrastructureConfigurati
 	// Replicas
 	replicas, err := addReplicas(newReader)
 	if err != nil {
-		return InfrastructureConfiguration{}, err
+		return config.InfrastructureConfiguration{}, err
 	}
 
 	infrastructureConfiguration.Replicas = replicas
@@ -44,42 +46,42 @@ func configureInfrastructure(newReader *bufio.Reader) (InfrastructureConfigurati
 	deploymentRegionMenu := gocliselect.NewMenu("Select a deployment region:")
 
 	// Europe
-	deploymentRegionMenu.AddItem("Europe West", string(RegionEUWest))
-	deploymentRegionMenu.AddItem("Europe Central", string(RegionEUCentral))
-	deploymentRegionMenu.AddItem("Europe North", string(RegionEUNorth))
-	deploymentRegionMenu.AddItem("Europe South", string(RegionEUSouth))
+	deploymentRegionMenu.AddItem("Europe West", string(config.RegionEUWest))
+	deploymentRegionMenu.AddItem("Europe Central", string(config.RegionEUCentral))
+	deploymentRegionMenu.AddItem("Europe North", string(config.RegionEUNorth))
+	deploymentRegionMenu.AddItem("Europe South", string(config.RegionEUSouth))
 
 	// North America
-	deploymentRegionMenu.AddItem("US East", string(RegionUSEast))
-	deploymentRegionMenu.AddItem("US Central", string(RegionUSCentral))
-	deploymentRegionMenu.AddItem("US West", string(RegionUSWest))
-	deploymentRegionMenu.AddItem("Canada Central", string(RegionCACentral))
-	deploymentRegionMenu.AddItem("Canada West", string(RegionCAWest))
+	deploymentRegionMenu.AddItem("US East", string(config.RegionUSEast))
+	deploymentRegionMenu.AddItem("US Central", string(config.RegionUSCentral))
+	deploymentRegionMenu.AddItem("US West", string(config.RegionUSWest))
+	deploymentRegionMenu.AddItem("Canada Central", string(config.RegionCACentral))
+	deploymentRegionMenu.AddItem("Canada West", string(config.RegionCAWest))
 
 	// South America
-	deploymentRegionMenu.AddItem("South America East", string(RegionSAEast))
-	deploymentRegionMenu.AddItem("South America West", string(RegionSAWest))
+	deploymentRegionMenu.AddItem("South America East", string(config.RegionSAEast))
+	deploymentRegionMenu.AddItem("South America West", string(config.RegionSAWest))
 
 	// Africa
-	deploymentRegionMenu.AddItem("Africa South", string(RegionAFSouth))
+	deploymentRegionMenu.AddItem("Africa South", string(config.RegionAFSouth))
 
 	// Middle East
-	deploymentRegionMenu.AddItem("Middle East Central", string(RegionMECentral))
-	deploymentRegionMenu.AddItem("Middle East West", string(RegionMEWest))
+	deploymentRegionMenu.AddItem("Middle East Central", string(config.RegionMECentral))
+	deploymentRegionMenu.AddItem("Middle East West", string(config.RegionMEWest))
 
 	// Asia
-	deploymentRegionMenu.AddItem("Asia South", string(RegionAPSouth))
-	deploymentRegionMenu.AddItem("Asia Southeast", string(RegionAPSoutheast))
-	deploymentRegionMenu.AddItem("Asia Northeast", string(RegionAPNortheast))
-	deploymentRegionMenu.AddItem("Asia East", string(RegionAPEast))
+	deploymentRegionMenu.AddItem("Asia South", string(config.RegionAPSouth))
+	deploymentRegionMenu.AddItem("Asia Southeast", string(config.RegionAPSoutheast))
+	deploymentRegionMenu.AddItem("Asia Northeast", string(config.RegionAPNortheast))
+	deploymentRegionMenu.AddItem("Asia East", string(config.RegionAPEast))
 
 	// Oceania
-	deploymentRegionMenu.AddItem("Oceania East", string(RegionOCEast))
-	deploymentRegionMenu.AddItem("Oceania South", string(RegionOCSouth))
+	deploymentRegionMenu.AddItem("Oceania East", string(config.RegionOCEast))
+	deploymentRegionMenu.AddItem("Oceania South", string(config.RegionOCSouth))
 
 	deploymentRegionChoice := deploymentRegionMenu.Display()
 
-	deploymentRegion := DeploymentRegion(deploymentRegionChoice)
+	deploymentRegion := config.DeploymentRegion(deploymentRegionChoice)
 	infrastructureConfiguration.DeploymentRegion = deploymentRegion
 
 	return infrastructureConfiguration, nil
