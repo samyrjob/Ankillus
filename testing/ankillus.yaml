@@ -1,23 +1,35 @@
 project:
-  name: name test
-  description: no description
+  name: project A
+  description: Project A is a testing project for ankillus
 services:
 - name: backend
-  language: java
-  runtime_version: "27"
+  language: go
+  runtime_version: "0.5"
   entry_points:
-  - '"cmd/root.go"'
-  - '"cmd/main.go"'
-  build_command: '"go build -o /. ankillus"'
-  start_command: '"go run ankillus"'
+  - go run ankillus
+  - go run ankillus 2
+  build_command: go build -o /. ankillus
+  start_command: go run ankillus
   ports:
   - 8080
-  - 4244
-  environment_variables:
-    testenv: "123456789"
-    testenv2: "12345678963214789"
-infrastructure:
-  cpus: 1
-  memory: 512
-  replicas: 1
-  deployment_region: eu-west
+  - 2025
+  infrastructure:
+    cpus: 1
+    memory: 542
+    replicas: 2
+    deployment_region: eu-central
+- name: frontend
+  language: nodejs
+  runtime_version: "26"
+  entry_points:
+  - cmd/main.go
+  - cmd/root.go
+  build_command: nodejs build
+  start_command: nodejs start
+  ports:
+  - 4785
+  infrastructure:
+    cpus: 2
+    memory: 520
+    replicas: 3
+    deployment_region: eu-west

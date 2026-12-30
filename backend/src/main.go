@@ -38,8 +38,13 @@ func main() {
 			var configuration config.Configuration
 			err = json.Unmarshal(contentRequest, &configuration)
 			if err != nil {
+				log.Printf("JSON unmarshalling failed: %v", err)
+				http.Error(w, "Invalid JSON configuration", http.StatusBadRequest)
 				return
 			}
+
+			log.Printf("JSON unmarshalling succeeded: %d services received",
+				len(configuration.Services))
 
 			user := os.Getenv("POSTGRES_USER")
 			password := os.Getenv("POSTGRES_PASSWORD")
