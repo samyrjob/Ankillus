@@ -57,7 +57,16 @@ func main() {
 			sqldb := sql.OpenDB(pgdriver.NewConnector(
 				pgdriver.WithDSN(stringPsqlConnector),
 			))
+
 			db := bun.NewDB(sqldb, pgdialect.New())
+
+			tx, err := db.BeginTx(ctx, &sql.TxOptions{})
+			if err != nil {
+				log.Printf("Failed to begin transaction%v", err)
+				http.Error(w, "Internal Status Error", http.StatusInternalServerError)
+				return
+
+			}
 
 			// Using object helper for cleaner syntax
 			projectDeployment := &config.ProjectConfiguration{
@@ -70,8 +79,10 @@ func main() {
 				ProjectDescription: projectDeployment.ProjectDescription,
 			}
 
-			_, err = db.NewInsert().Model(&projectDeploymentToInsert).Exec(ctx)
+			_, err = tx.NewInsert().Model(&projectDeploymentToInsert).Exec(ctx)
+
 			if err != nil {
+				err := tx.Rollback()
 				panic(err)
 			}
 
@@ -104,10 +115,17 @@ func main() {
 					ProjectDeploymentID:  projectDeploymentToInsert.ID,
 				}
 
-				_, err = db.NewInsert().Model(&serviceConfigurationToInsert).Exec(ctx)
+				_, err := tx.NewInsert().Model(&serviceConfigurationToInsert).Exec(ctx)
 				if err != nil {
+					err := tx.Rollback()
 					panic(err)
 				}
+			}
+
+			err = tx.Commit()
+			if err != nil {
+				err := tx.Rollback()
+				panic(err)
 			}
 
 		} else {
