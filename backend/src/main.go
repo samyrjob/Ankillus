@@ -2,7 +2,6 @@ package main
 
 import (
 	config "ankillus/pkg/configuration"
-	"context"
 	"control_plane/src/model"
 	"database/sql"
 	"encoding/json"
@@ -19,13 +18,30 @@ import (
 
 func main() {
 
-	// API routes
+	// 1. Database initialization
+	user := os.Getenv("POSTGRES_USER")
+	password := os.Getenv("POSTGRES_PASSWORD")
+	dbName := os.Getenv("POSTGRES_DB")
+	dbPort := os.Getenv("POSTGRES_PORT")
+
+	stringPsqlConnector := fmt.Sprintf("postgres://%s:%s@postgresql:%s/%s?sslmode=disable", user, password, dbPort, dbName)
+
+	// Using pgdriver (recommended)
+	sqldb := sql.OpenDB(pgdriver.NewConnector(
+		pgdriver.WithDSN(stringPsqlConnector),
+	))
+
+	// 2. Initialize Bun
+	db := bun.NewDB(sqldb, pgdialect.New())
+	defer db.Close()
+
+	// 3. Register HTTP handlers
 
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, "Health endpoint checked !")
 	})
 	http.HandleFunc("/deploy-request", func(w http.ResponseWriter, r *http.Request) {
-		ctx := context.Background()
+		ctx := r.Context()
 		if r.Method == http.MethodPost {
 			defer r.Body.Close()
 			contentRequest, err := io.ReadAll(r.Body)
@@ -47,28 +63,14 @@ func main() {
 
 			// Create a helper function for preparing failure results.
 			fail := func(err error) {
-				log.Printf("Failed to make the database Transaction: %v", err)
-				http.Error(w, "Internal Status Error", http.StatusInternalServerError)
+				log.Printf("Failure during the database Transaction: %v", err)
+				http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 			}
-
-			user := os.Getenv("POSTGRES_USER")
-			password := os.Getenv("POSTGRES_PASSWORD")
-			dbName := os.Getenv("POSTGRES_DB")
-			dbPort := os.Getenv("POSTGRES_PORT")
-
-			stringPsqlConnector := fmt.Sprintf("postgres://%s:%s@postgresql:%s/%s?sslmode=disable", user, password, dbPort, dbName)
-
-			// Using pgdriver (recommended)
-			sqldb := sql.OpenDB(pgdriver.NewConnector(
-				pgdriver.WithDSN(stringPsqlConnector),
-			))
-
-			db := bun.NewDB(sqldb, pgdialect.New())
 
 			tx, err := db.BeginTx(ctx, &sql.TxOptions{})
 			if err != nil {
 				log.Printf("Failed to begin transaction%v", err)
-				http.Error(w, "Internal Status Error", http.StatusInternalServerError)
+				http.Error(w, "Internal Server Error: Failed to begin the deployment's request transaction", http.StatusInternalServerError)
 				return
 
 			}
@@ -145,9 +147,8 @@ func main() {
 		}
 	})
 
+	// 4. Start HTTP server
 	port := os.Getenv("PORT")
 	fmt.Println("Server is running on port" + port)
-
-	// Start server on port specified above
 	log.Fatal(http.ListenAndServe(fmt.Sprintf(`0.0.0.0:%s`, port), nil))
 }
