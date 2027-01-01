@@ -28,7 +28,6 @@ func main() {
 		ctx := context.Background()
 		if r.Method == http.MethodPost {
 			defer r.Body.Close()
-			fmt.Fprintf(w, "POST request received successfully")
 			contentRequest, err := io.ReadAll(r.Body)
 			if err != nil {
 				http.Error(w, "Failed to read request body", http.StatusBadRequest)
@@ -45,6 +44,12 @@ func main() {
 
 			log.Printf("JSON unmarshalling succeeded: %d services received",
 				len(configuration.Services))
+
+			// Create a helper function for preparing failure results.
+			fail := func(err error) {
+				log.Printf("Failed to make the database Transaction: %v", err)
+				http.Error(w, "Internal Status Error", http.StatusInternalServerError)
+			}
 
 			user := os.Getenv("POSTGRES_USER")
 			password := os.Getenv("POSTGRES_PASSWORD")
@@ -67,6 +72,8 @@ func main() {
 				return
 
 			}
+			// Defer a rollback in case anything fails.
+			defer tx.Rollback()
 
 			// Using object helper for cleaner syntax
 			projectDeployment := &config.ProjectConfiguration{
@@ -82,8 +89,8 @@ func main() {
 			_, err = tx.NewInsert().Model(&projectDeploymentToInsert).Exec(ctx)
 
 			if err != nil {
-				err := tx.Rollback()
-				panic(err)
+				fail(err)
+				return
 			}
 
 			for _, service := range configuration.Services {
@@ -115,18 +122,20 @@ func main() {
 					ProjectDeploymentID:  projectDeploymentToInsert.ID,
 				}
 
-				_, err := tx.NewInsert().Model(&serviceConfigurationToInsert).Exec(ctx)
+				_, err = tx.NewInsert().Model(&serviceConfigurationToInsert).Exec(ctx)
 				if err != nil {
-					err := tx.Rollback()
-					panic(err)
+					fail(err)
+					return
 				}
 			}
 
-			err = tx.Commit()
-			if err != nil {
-				err := tx.Rollback()
-				panic(err)
+			// Commit the transaction.
+			if err = tx.Commit(); err != nil {
+				fail(err)
+				return
 			}
+
+			fmt.Fprintln(w, "Deployment successfully saved")
 
 		} else {
 			w.Header().Set("Allow", "POST")
